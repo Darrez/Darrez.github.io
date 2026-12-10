@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Documental Sonoro · Celia: La memoria que nos une</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400;1,600&family=Lora:ital,wght@0,400;0,500;0,600;1,400&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body class="doc-page-body">
+  <header class="site-header">
+    <div class="header-inner">
+      <a href="index.html" class="brand-title">Celia</a>
+      <nav class="main-nav" aria-label="Volver al manuscrito">
+        <ul class="nav-list">
+          <li><a href="index.html" class="nav-link">← Volver al manuscrito</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main class="doc-main">
+    <section class="doc-hero-card">
+      <span class="part-eyebrow">DOCUMENTAL SONORO INMERSIVO</span>      
+      <p class="doc-subtitle">
+        Pieza sonora de ficción donde la narración literaria dialoga con la voz real de
+        Hercilia y la atmósfera nocturna de La Dorada.
+      </p>
+
+      <!-- Reproductor principal de audio/Celia.mp3 -->
+      <div class="doc-player-box">
+        <audio id="main-doc-audio" preload="metadata">
+          <source src="audio/Celia.mp3" type="audio/mpeg" />
+          Tu navegador no soporta la reproducción de audio HTML5.
+        </audio>
+
+        <div class="doc-wave-visual" id="doc-wave-visual" aria-hidden="true">
+          <span></span><span></span><span></span><span></span><span></span><span></span>
+          <span></span><span></span><span></span><span></span><span></span><span></span>
+          <span></span><span></span><span></span><span></span><span></span><span></span>
+          <span></span><span></span><span></span><span></span><span></span><span></span>
+        </div>
+
+        <div class="doc-controls-row">
+          <button type="button" class="doc-play-btn" id="doc-play-btn" aria-label="Reproducir documental">
+            ▶ Escuchar pieza
+          </button>
+          <div class="doc-progress-group">
+            <input type="range" id="doc-seek-bar" class="doc-seek-bar" min="0" max="100" value="0" aria-label="Línea de tiempo del documental" />
+            <div class="doc-time-labels">
+              <span id="doc-current-time">0:00</span>
+              <span id="doc-total-time">0:00</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- DEDICATORIA -->
+      <div class="doc-editorial-block dedication-block">
+        <h2>Dedicatoria</h2>
+        <p>
+          A Hercilia, raíz inquebrantable y abrigo de nuestra historia; por cada madrugada
+          sostenida con dignidad y por abrir su memoria bajo la luz de una vela.
+        </p>
+        <p>
+          A sus hijos, nietos y a toda nuestra familia dispersa por el mundo, para que estas
+          palabras y su voz sigan siendo el nido donde siempre podamos reencontrarnos.
+        </p>
+      </div>
+
+      <!-- CRÉDITOS -->
+      <div class="doc-editorial-block credits-block">
+        <h2>Créditos y Ficha Técnica</h2>
+        <ul class="credits-list">
+          <li>
+            <strong>Obra original, guion y narración:</strong>
+            <span>Autoría del proyecto «Celia»</span>
+          </li>
+          <li>
+            <strong>Testimonio y memoria viva:</strong>
+            <span>Hercilia («Celia»)</span>
+          </li>
+          <li>
+            <strong>Diseño sonoro, montaje y mezcla:</strong>
+            <span>Producción sonora en Audacity · Archivo documental familiar (2025–2026)</span>
+          </li>          
+        </ul>
+      </div>
+
+      <div class="doc-back-footer">
+        <a href="index.html" class="btn-secondary-editorial">← Regresar a la lectura del libro</a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p>Celia</p>
+  </footer>
+
+  <script>
+    // Control dedicado del reproductor de documental.html (audio/Celia.mp3)
+    (function () {
+      const audio = document.getElementById("main-doc-audio");
+      const playBtn = document.getElementById("doc-play-btn");
+      const seekBar = document.getElementById("doc-seek-bar");
+      const currentEl = document.getElementById("doc-current-time");
+      const totalEl = document.getElementById("doc-total-time");
+      const waveEl = document.getElementById("doc-wave-visual");
+
+      function formatTime(sec) {
+        if (!Number.isFinite(sec)) return "0:00";
+        const m = Math.floor(sec / 60);
+        const s = Math.floor(sec % 60);
+        return `${m}:${s < 10 ? "0" : ""}${s}`;
+      }
+
+      audio.addEventListener("loadedmetadata", () => {
+        totalEl.textContent = formatTime(audio.duration);
+      });
+
+      playBtn.addEventListener("click", () => {
+        if (audio.paused) {
+          audio.play();
+        } else {
+          audio.pause();
+        }
+      });
+
+      audio.addEventListener("play", () => {
+        playBtn.textContent = "❚❚ Pausar pieza";
+        waveEl.classList.add("is-playing");
+      });
+
+      audio.addEventListener("pause", () => {
+        playBtn.textContent = "▶ Escuchar pieza";
+        waveEl.classList.remove("is-playing");
+      });
+
+      audio.addEventListener("ended", () => {
+        playBtn.textContent = "▶ Escuchar de nuevo";
+        waveEl.classList.remove("is-playing");
+        seekBar.value = 0;
+      });
+
+      audio.addEventListener("timeupdate", () => {
+        currentEl.textContent = formatTime(audio.currentTime);
+        if (audio.duration) {
+          seekBar.value = (audio.currentTime / audio.duration) * 100;
+        }
+      });
+
+      seekBar.addEventListener("input", () => {
+        if (audio.duration) {
+          audio.currentTime = (seekBar.value / 100) * audio.duration;
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
